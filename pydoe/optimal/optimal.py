@@ -17,7 +17,7 @@ from pydoe.optimal.model import build_design_matrix
 from pydoe.optimal.utils import _make_scorer
 
 
-def optimal_design(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def optimal_design(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     candidates: np.ndarray,
     n_points: int,
     degree: int,

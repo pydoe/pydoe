@@ -6,7 +6,7 @@ from warnings import warn
 import numpy as np
 
 
-def random_k_means(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def random_k_means(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     num_points: int,
     dimension: int,
     num_steps: int | None = None,

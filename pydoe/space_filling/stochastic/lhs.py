@@ -26,7 +26,7 @@ from scipy import linalg, spatial, stats
 __all__ = ["lhs"]
 
 
-def lhs(  # ruff: ignore[too-many-branches, too-many-arguments, too-many-positional-arguments]
+def lhs(  # ruff: ignore[too-many-branches, too-many-parameters, too-many-positional-parameters]
     n: int,
     samples: int | None = None,
     criterion: Literal[

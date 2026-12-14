@@ -4,7 +4,14 @@ import unittest
 import numpy as np
 import pytest
 
-from pydoe import ff2n, fracfact, fracfact_by_res, fracfact_opt, fullfact
+from pydoe import (
+    ff2n,
+    fracfact,
+    fracfact_aliasing,
+    fracfact_by_res,
+    fracfact_opt,
+    fullfact,
+)
 from pydoe.factorial.factorial import validate_generator
 
 
@@ -366,6 +373,63 @@ class TestFactorial(unittest.TestCase):
         for n, res in [(2, 4), (2, 5), (3, 5), (4, 5), (3, 4)]:
             design = fracfact_by_res(n, res)
             np.testing.assert_allclose(design, ff2n(n))
+
+    def test_fracfact_aliasing_positive_generator(self):
+        """The principal half fraction I = ABC, as in the reference docs."""
+        alias_map, alias_vector = fracfact_aliasing(fracfact("a b ab"))
+        self.assertEqual(alias_map, ["a = bc", "b = ac", "c = ab", "abc"])
+        np.testing.assert_array_equal(alias_vector, [0, 3, 0, 0, 0, 0])
+
+    def test_fracfact_aliasing_negated_generator(self):
+        """A negated generator aliases terms with a minus sign.
+
+        fracfact("a b -ab") is the alternate half fraction I = -ABC: the same
+        pairs as fracfact("a b ab"), with the opposite sign. Every term used
+        to come out in a chain of its own, as if there were no aliasing.
+        """
+        alias_map, alias_vector = fracfact_aliasing(fracfact("a b -ab"))
+        self.assertEqual(alias_map, ["a = -bc", "b = -ac", "c = -ab", "-abc"])
+        np.testing.assert_array_equal(alias_vector, [0, 3, 0, 0, 0, 0])
+
+    def test_fracfact_aliasing_alternate_half_fraction(self):
+        """The 2^(4-1) fraction I = -ABCD aliases pairs of interactions."""
+        alias_map, alias_vector = fracfact_aliasing(fracfact("a b c -abc"))
+        self.assertEqual(
+            alias_map,
+            [
+                "a = -bcd",
+                "b = -acd",
+                "c = -abd",
+                "d = -abc",
+                "ab = -cd",
+                "ac = -bd",
+                "ad = -bc",
+                "-abcd",
+            ],
+        )
+        _, positive_vector = fracfact_aliasing(fracfact("a b c abc"))
+        np.testing.assert_array_equal(alias_vector, positive_vector)
+
+    def test_fracfact_aliasing_mixed_signs(self):
+        """The words of the defining relation carry their own sign.
+
+        In fracfact("a b -ab c +abc") the third column is -ab and the fifth
+        is abd, so I = -ABC = ABDE = -CDE.
+        """
+        alias_map, _ = fracfact_aliasing(fracfact("a b -ab c +abc"))
+        self.assertEqual(alias_map[0], "c = -ab = -de = abcde")
+        self.assertEqual(alias_map[-1], "-abc = -cde = abde")
+
+    def test_fracfact_aliasing_row_order(self):
+        """The map and the cost do not depend on the order of the runs."""
+        design = fracfact("a b c -ab -ac")
+        expected_map, expected_vector = fracfact_aliasing(design)
+        rng = np.random.default_rng(0)
+        for _ in range(5):
+            shuffled = design[rng.permutation(len(design))]
+            alias_map, alias_vector = fracfact_aliasing(shuffled)
+            self.assertEqual(alias_map, expected_map)
+            np.testing.assert_array_equal(alias_vector, expected_vector)
 
 
 def _resolution(design):

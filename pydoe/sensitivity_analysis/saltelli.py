@@ -48,7 +48,7 @@ from pydoe.space_filling.quasi_random.sobol import sobol_sequence
 __all__ = ["saltelli_sampling"]
 
 
-def saltelli_sampling(  # ruff: ignore[too-many-arguments]
+def saltelli_sampling(  # ruff: ignore[too-many-parameters]
     num_vars: int,
     N: int,
     *,

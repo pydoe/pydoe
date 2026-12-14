@@ -113,7 +113,7 @@ def _available(
 # ------------------- Algorithms -----------------
 
 
-def sequential_dykstra(  # ruff: ignore[too-many-arguments]
+def sequential_dykstra(  # ruff: ignore[too-many-parameters]
     candidates: np.ndarray,
     n_points: int,
     degree: int,
@@ -199,7 +199,7 @@ def sequential_dykstra(  # ruff: ignore[too-many-arguments]
     return design
 
 
-def simple_exchange_wynn_mitchell(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def simple_exchange_wynn_mitchell(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     candidates: np.ndarray,
     n_points: int,
     degree: int,
@@ -304,7 +304,7 @@ def simple_exchange_wynn_mitchell(  # ruff: ignore[too-many-arguments, too-many-
     return design
 
 
-def fedorov(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def fedorov(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     candidates: np.ndarray,
     n_points: int,
     degree: int,
@@ -411,7 +411,7 @@ def fedorov(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
     return design
 
 
-def modified_fedorov(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def modified_fedorov(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     candidates: np.ndarray,
     n_points: int,
     degree: int,
@@ -525,7 +525,7 @@ def modified_fedorov(  # ruff: ignore[too-many-arguments, too-many-positional-ar
     return design
 
 
-def detmax(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def detmax(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     candidates: np.ndarray,
     n_points: int,
     degree: int,

@@ -29,7 +29,7 @@ from scipy.stats import qmc
 __all__ = ["sobol_sequence"]
 
 
-def sobol_sequence(  # ruff: ignore[too-many-arguments]
+def sobol_sequence(  # ruff: ignore[too-many-parameters]
     n: int,
     d: int,
     *,

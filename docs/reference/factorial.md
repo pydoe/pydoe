@@ -228,6 +228,19 @@ c = ab
 abc
 ```
 
+A minus sign marks a term whose contrast is the negative of another's. The
+other half of the same fraction, $I = -ABC$, has the same pairs with the
+opposite sign, and the last line, the defining relation without $I$, carries
+its own sign:
+
+```pycon
+>>> print("\n".join(fracfact_aliasing(fracfact("a b -ab"))[0]))
+a = -bc
+b = -ac
+c = -ab
+-abc
+```
+
 Both `fracfact_opt` and `fracfact_aliasing` also return an *alias cost
 vector*. It is the upper triangle of a square matrix whose entry
 $(i, j)$, $i \le j$ (0-based), counts the aliased pairs made of one term of

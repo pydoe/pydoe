@@ -35,7 +35,7 @@ from pydoe.utils import scale_samples
 __all__ = ["sequential_design"]
 
 
-def sequential_design(  # ruff: ignore[too-many-arguments]
+def sequential_design(  # ruff: ignore[too-many-parameters]
     objective: Callable[[np.ndarray], float],
     bounds: np.ndarray,
     n_initial: int,

@@ -4,7 +4,14 @@ All notable changes to PyDOE are documented here.
 
 ---
 
-## [**Latest**](https://github.com/pydoe/pydoe/compare/v1.7.0...master)
+## [**Latest**](https://github.com/pydoe/pydoe/compare/v1.8.0...master)
+
+### :material-wrench: Fixed
+- `fracfact_aliasing` finds aliases of opposite sign. A term whose contrast is the negative of another's, as in a fraction built with a negated generator such as `fracfact("a b -ab")` ($I = -ABC$), was put in a chain of its own, so these designs showed no aliasing at all and an alias cost vector of zeros. Both terms now share a chain, with a minus sign on the term of opposite sign (`a = -bc`), and the words of the defining relation carry their own sign (`-abc`). Designs whose generators are all positive give the same result as before ([#208](https://github.com/pydoe/pydoe/issues/208)) — [@randeonjon](https://github.com/randeonjon)
+
+---
+
+## [**v1.8.0**](https://github.com/pydoe/pydoe/releases/tag/v1.8.0) <small>2026-11-27</small>
 
 ### :material-plus-circle: Added
 - `optimal_design` and the five algorithms (`sequential_dykstra`, `simple_exchange_wynn_mitchell`, `fedorov`, `modified_fedorov`, `detmax`) take the inputs of the C-, V- and T-criteria as keywords: `c_vector` (the linear combination of parameters), `test_points` (the points to predict at) and `model_diff` (the difference between the two models, as values at the candidates or as a function of the points). They could not be passed before, so C always used a vector of ones, V and T scored every design the same and returned the first candidates — [@saudzahirr](https://github.com/saudzahirr)

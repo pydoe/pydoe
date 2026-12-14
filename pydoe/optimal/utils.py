@@ -193,7 +193,7 @@ def criterion_value(  # ruff: ignore[too-many-return-statements]
     raise ValueError(f"Unknown criterion: {criterion}")
 
 
-def _make_scorer(  # ruff: ignore[too-many-arguments]
+def _make_scorer(  # ruff: ignore[too-many-parameters]
     candidates: np.ndarray,
     degree: int,
     criterion: str,
@@ -315,7 +315,7 @@ def _rank_deficit(design_rows: np.ndarray, p: int) -> int:
     return max(p - rank, 0)
 
 
-def _criterion_inputs(  # ruff: ignore[too-many-arguments]
+def _criterion_inputs(  # ruff: ignore[too-many-parameters]
     criterion: str,
     candidates: np.ndarray,
     degree: int,

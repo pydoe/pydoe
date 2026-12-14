@@ -123,7 +123,7 @@ Ruff enforces strict rules. Notable ones:
 
 Line length is 80. Do not use `# noqa` suppression comments. When a suppression
 is genuinely necessary, use Ruff's human-readable form, such as
-`# ruff: ignore[too-many-arguments]` or
+`# ruff: ignore[too-many-parameters]` or
 `# ruff: ignore[too-many-branches]`.
 
 ## Documentation
