@@ -125,11 +125,11 @@ def lhs(  # ruff: ignore[too-many-branches, too-many-parameters, too-many-positi
     as possible (within 10 iterations)::
 
         >>> lhs(4, samples=5, criterion='correlation', iterations=10, seed=42)
-        array([[0.15479121, 0.49007719, 0.68868284, 0.35721286],
-               [0.21883547, 0.39512447, 0.4741596 , 0.64544774],
-               [0.42562273, 0.08777569, 0.35222794, 0.92633288],
-               [0.91091696, 0.76455232, 0.96552623, 0.585353  ],
-               [0.72877302, 0.81276345, 0.17171958, 0.13947361]])
+        array([[0.90301143, 0.66342778, 0.98720871, 0.14539892],
+               [0.40748251, 0.51097049, 0.79057988, 0.56595795],
+               [0.76165029, 0.22154819, 0.47418446, 0.65818357],
+               [0.3537295 , 0.85119302, 0.13188453, 0.83292156],
+               [0.13444802, 0.05624676, 0.38320237, 0.2460428 ]])
 
     """
     H = None
@@ -305,9 +305,11 @@ def _lhscorrelate(
     for _ in range(iterations):
         # Generate a random LHS
         H_candidate = _lhsclassic(n, samples, randomstate)
-        R = np.corrcoef(H_candidate.T)
-        if np.max(np.abs(R[R != 1])) < mincorr:
-            mincorr = np.max(np.abs(R - np.eye(R.shape[0])))
+        R = np.atleast_2d(np.corrcoef(H_candidate.T))
+        # largest correlation between two different factors
+        corr = np.max(np.abs(R - np.eye(R.shape[0])))
+        if corr < mincorr:
+            mincorr = corr
             H = H_candidate.copy()
 
     return H

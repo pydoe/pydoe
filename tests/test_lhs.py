@@ -50,11 +50,11 @@ class TestLhs(unittest.TestCase):
 
     def test_lhs_correlation_deprecated(self):
         expected = [
-            [0.4846803, 0.74226839, 0.23305339, 0.97000772],
-            [0.98526018, 0.11735023, 0.75803511, 0.20312728],
-            [0.10793843, 0.2592547, 0.98299194, 0.72119199],
-            [0.25519984, 0.4789763, 0.19305106, 0.12140685],
-            [0.63976848, 0.93021541, 0.45869763, 0.40281596],
+            [0.72088348, 0.05121366, 0.97609357, 0.92487081],
+            [0.49507404, 0.51265511, 0.00808672, 0.37915272],
+            [0.22217816, 0.2878673, 0.24034384, 0.42786629],
+            [0.91977309, 0.93895699, 0.64061224, 0.14213258],
+            [0.04719698, 0.70796822, 0.53910322, 0.78857071],
         ]
         with self.assertWarns(DeprecationWarning):
             actual = lhs(
@@ -64,7 +64,7 @@ class TestLhs(unittest.TestCase):
                 iterations=10,
                 random_state=42,
             )
-            np.testing.assert_allclose(actual, expected)
+            np.testing.assert_allclose(actual, expected, atol=1e-7)
 
     def test_lhs_lhsmu_deprecated(self):
         expected = [
@@ -116,16 +116,36 @@ class TestLhs(unittest.TestCase):
 
     def test_lhs_correlation(self):
         expected = [
-            [0.15479121, 0.49007719, 0.68868284, 0.35721286],
-            [0.21883547, 0.39512447, 0.4741596, 0.64544774],
-            [0.42562273, 0.08777569, 0.35222794, 0.92633288],
-            [0.91091696, 0.76455232, 0.96552623, 0.585353],
-            [0.72877302, 0.81276345, 0.17171958, 0.13947361],
+            [0.90301143, 0.66342778, 0.98720871, 0.14539892],
+            [0.40748251, 0.51097049, 0.79057988, 0.56595795],
+            [0.76165029, 0.22154819, 0.47418446, 0.65818357],
+            [0.3537295, 0.85119302, 0.13188453, 0.83292156],
+            [0.13444802, 0.05624676, 0.38320237, 0.2460428],
         ]
         actual = lhs(
             4, samples=5, criterion="correlation", iterations=10, seed=42
         )
-        np.testing.assert_allclose(actual, expected)
+        np.testing.assert_allclose(actual, expected, atol=1e-7)
+
+    def test_lhs_correlation_keeps_least_correlated_candidate(self):
+        def max_correlation(design):
+            R = np.corrcoef(design.T)
+            return np.max(np.abs(R - np.eye(R.shape[0])))
+
+        # the candidates are plain designs drawn one after the other
+        rng = np.random.default_rng(42)
+        candidates = [lhs(4, samples=10, seed=rng) for _ in range(20)]
+        actual = lhs(
+            4, samples=10, criterion="correlation", iterations=20, seed=42
+        )
+        self.assertAlmostEqual(
+            max_correlation(actual), min(map(max_correlation, candidates))
+        )
+
+    def test_lhs_correlation_two_samples(self):
+        # two points are always perfectly correlated
+        actual = lhs(2, samples=2, criterion="correlation", seed=0)
+        self.assertEqual(actual.shape, (2, 2))
 
     def test_lhs_lhsmu(self):
         expected = [
