@@ -4,11 +4,11 @@ Sliced Latin hypercube designs.
 A sliced Latin hypercube design (SLHD) partitions an
 :math:`N = m t`-point Latin hypercube design into :math:`t` slices of
 :math:`m` points each, such that the *full* design is a Latin
-hypercube over :math:`N` cells *and* every individual slice, once
-rescaled to its own unit hypercube, is itself a Latin hypercube over
-:math:`m` cells. SLHDs are useful for computer experiments with a
-mixture of qualitative levels (one per slice) and quantitative
-factors, or for batch sequential designs.
+hypercube over :math:`N` cells *and* every individual slice is itself
+a Latin hypercube over :math:`m` cells of the same unit hypercube.
+SLHDs are useful for computer experiments with a mixture of
+qualitative levels (one per slice) and quantitative factors, or for
+batch sequential designs.
 
 References
 ----------
@@ -34,10 +34,12 @@ def sliced_lhs(
     Generate a sliced Latin hypercube design.
 
     For each factor, the :math:`N = mt` cell indices :math:`0, \\ldots,
-    N - 1` are split into :math:`t` consecutive blocks of size
-    :math:`m`. Within block :math:`s`, the :math:`m` cell indices are
-    assigned to the :math:`m` rows of slice :math:`s` in random order.
-    The result is jittered uniformly within each cell.
+    N - 1` are split into :math:`m` consecutive blocks of size
+    :math:`t`. The :math:`t` cells of each block are dealt to the
+    :math:`t` slices in random order, so every slice gets one cell of
+    each block, and the :math:`m` cells of a slice are then assigned to
+    its rows in random order. The result is jittered uniformly within
+    each cell.
 
     Parameters
     ----------
@@ -71,13 +73,12 @@ def sliced_lhs(
     >>> slices
     array([0, 0, 0, 1, 1, 1])
 
-    Each slice, rescaled to its own unit hypercube via
-    ``design * t - slices[:, None]``, is itself a Latin hypercube
-    design with ``m`` cells:
+    Each slice is itself a Latin hypercube design with ``m`` cells over
+    the whole range of every factor:
 
-    >>> rescaled = design * 2 - slices[:, None]
-    >>> sub = rescaled[slices == 0]
-    >>> sorted((sub[:, 0] * 3).astype(int).tolist())
+    >>> sorted((design[slices == 0, 0] * 3).astype(int).tolist())
+    [0, 1, 2]
+    >>> sorted((design[slices == 1, 0] * 3).astype(int).tolist())
     [0, 1, 2]
     """
     if n_factors < 1 or m < 1 or t < 1:
@@ -90,8 +91,9 @@ def sliced_lhs(
     n_runs = m * t
     cells = np.empty((n_runs, n_factors), dtype=int)
     for j in range(n_factors):
-        for s in range(t):
-            cells[s * m : (s + 1) * m, j] = s * m + rng.permutation(m)
+        # one row per block, one column per slice
+        blocks = rng.permuted(np.arange(n_runs).reshape(m, t), axis=1)
+        cells[:, j] = rng.permuted(blocks, axis=0).ravel(order="F")
 
     jitter = rng.random((n_runs, n_factors))
     design = (cells + jitter) / n_runs

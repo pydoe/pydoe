@@ -8,6 +8,7 @@ All notable changes to PyDOE are documented here.
 
 ### :material-wrench: Fixed
 - `fracfact_aliasing` finds aliases of opposite sign. A term whose contrast is the negative of another's, as in a fraction built with a negated generator such as `fracfact("a b -ab")` ($I = -ABC$), was put in a chain of its own, so these designs showed no aliasing at all and an alias cost vector of zeros. Both terms now share a chain, with a minus sign on the term of opposite sign (`a = -bc`), and the words of the defining relation carry their own sign (`-abc`). Designs whose generators are all positive give the same result as before ([#208](https://github.com/pydoe/pydoe/issues/208)) — [@randeonjon](https://github.com/randeonjon)
+- `sliced_lhs` spreads every slice over the whole range of each factor, as in Qian (2012). Slice $s$ was given the cells $sm$ to $(s+1)m - 1$ of every factor, so the slices lay in separate cubes along the diagonal and the factors of the full design were almost collinear (mean correlation 0.94 for 4 slices of 5 points). A slice is now a Latin hypercube as it is, without rescaling. Every design with more than one slice changes — [@grumpyboomer](https://github.com/grumpyboomer)
 
 ---
 
