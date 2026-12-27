@@ -193,8 +193,8 @@ array([[0.31813099, 0.17127347, 0.03330132, 0.26918747],
 
 `sliced_lhs` partitions an $N = mt$-point Latin hypercube design into
 `t` slices of `m` points each, such that the full design is a Latin
-hypercube over `N` cells *and* every individual slice, once rescaled
-to its own unit hypercube, is itself a Latin hypercube over `m` cells.
+hypercube over `N` cells *and* every individual slice is itself a Latin
+hypercube over `m` cells of the same unit hypercube.
 This is useful for computer experiments that mix qualitative levels
 (one per slice) with quantitative factors.
 
@@ -223,12 +223,12 @@ is a length-`m * t` array of slice labels `0, ..., t - 1`.
 >>> from pydoe import sliced_lhs
 >>> design, slices = sliced_lhs(2, 3, 2, seed=0)
 >>> design
-array([[0.4344393 , 0.45491609],
-       [0.09060417, 0.1558454 ],
-       [0.30264226, 0.16712308],
-       [0.97623405, 0.67226426],
-       [0.78827591, 0.86260927],
-       [0.64386315, 0.59024354]])
+array([[0.4239375 , 0.32251207],
+       [0.80264226, 0.33378975],
+       [0.14290071, 0.83893093],
+       [0.28827591, 0.02927594],
+       [0.97719649, 0.7569102 ],
+       [0.54995198, 0.57044787]])
 >>> slices
 array([0, 0, 0, 1, 1, 1])
 ```

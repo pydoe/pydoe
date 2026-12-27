@@ -28,14 +28,21 @@ class TestSlicedLhs(unittest.TestCase):
             np.testing.assert_array_equal(np.sort(cells), np.arange(n_runs))
 
     def test_each_slice_is_latin_hypercube(self):
-        m, t = 3, 2
-        design, slices = sliced_lhs(2, m, t, seed=4)
-        for s in range(t):
-            rescaled = design * t - slices[:, None]
-            sub = rescaled[slices == s]
-            for j in range(sub.shape[1]):
-                cells = np.floor(sub[:, j] * m).astype(int)
-                np.testing.assert_array_equal(np.sort(cells), np.arange(m))
+        for m, t in [(3, 2), (5, 4), (1, 3), (4, 1)]:
+            design, slices = sliced_lhs(2, m, t, seed=4)
+            for s in range(t):
+                sub = design[slices == s]
+                for j in range(sub.shape[1]):
+                    cells = np.floor(sub[:, j] * m).astype(int)
+                    np.testing.assert_array_equal(np.sort(cells), np.arange(m))
+
+    def test_factors_are_uncorrelated_on_average(self):
+        rng = np.random.default_rng(0)
+        correlations = [
+            np.corrcoef(sliced_lhs(2, 5, 4, seed=rng)[0], rowvar=False)[0, 1]
+            for _ in range(200)
+        ]
+        self.assertLess(abs(np.mean(correlations)), 0.1)
 
     def test_reproducible_with_seed(self):
         design1, slices1 = sliced_lhs(2, 3, 2, seed=42)
