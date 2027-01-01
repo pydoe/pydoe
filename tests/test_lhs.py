@@ -148,6 +148,21 @@ class TestLhsMu(unittest.TestCase):
             strata = np.sort(np.floor(design[:, j] * n).astype(int))
             np.testing.assert_array_equal(strata, np.arange(n))
 
+    def test_is_a_latin_hypercube_with_a_correlation_matrix(self):
+        n = 25
+        corr = np.array([[1.0, 0.8, 0.0], [0.8, 1.0, 0.3], [0.0, 0.3, 1.0]])
+        for seed in range(5):
+            design = lhs(
+                3,
+                samples=n,
+                criterion="lhsmu",
+                correlation_matrix=corr,
+                seed=seed,
+            )
+            for j in range(3):
+                strata = np.sort(np.floor(design[:, j] * n).astype(int))
+                np.testing.assert_array_equal(strata, np.arange(n))
+
     def test_keeps_the_spread_of_the_selected_points(self):
         # LHSMU picks well-spread points and then moves each one into the
         # stratum of its rank. Assigning the strata through a single

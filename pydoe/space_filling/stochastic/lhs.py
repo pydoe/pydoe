@@ -365,21 +365,19 @@ def _lhsmu(
 
         # rows z with identity covariance become rows z L^T with
         # covariance L L^T = corr
-        norm_u = np.matmul(norm_u, L.T)
+        rdpoints = np.matmul(norm_u, L.T)
 
-        H = stats.norm().cdf(norm_u)
-    else:
-        H = np.zeros_like(rdpoints, dtype=float)
-        # rank[i, j]: position of point i among the values of column j.
-        # (A single argsort gives the inverse permutation, which keeps
-        # the Latin property but scatters the points that the selection
-        # above spread out.)
-        rank = np.argsort(np.argsort(rdpoints, axis=0), axis=0)
+    H = np.zeros_like(rdpoints, dtype=float)
+    # rank[i, j]: position of point i among the values of column j.
+    # (A single argsort gives the inverse permutation, which keeps
+    # the Latin property but scatters the points that the selection
+    # above spread out.)
+    rank = np.argsort(np.argsort(rdpoints, axis=0), axis=0)
 
-        for l in range(samples):  # ruff: ignore[ambiguous-variable-name]
-            low = float(l) / samples
-            high = float(l + 1) / samples
+    for l in range(samples):  # ruff: ignore[ambiguous-variable-name]
+        low = float(l) / samples
+        high = float(l + 1) / samples
 
-            l_pos = rank == l
-            H[l_pos] = randomstate.uniform(low, high, size=N)
+        l_pos = rank == l
+        H[l_pos] = randomstate.uniform(low, high, size=N)
     return H
