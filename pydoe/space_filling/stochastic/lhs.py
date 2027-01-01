@@ -19,7 +19,6 @@ from typing import Literal
 from warnings import warn
 
 import numpy as np
-from numpy import ma
 from scipy import linalg, spatial, stats
 
 
@@ -331,18 +330,24 @@ def _lhsmu(
     rdpoints = randomstate.uniform(size=(I, N))
 
     dist = spatial.distance.cdist(rdpoints, rdpoints, metric="euclidean")
-    D_ij = ma.masked_array(dist, mask=np.identity(I))
+    np.fill_diagonal(dist, np.inf)
+    # nearest[i]: distances of point i to its two nearest neighbours
+    nearest = np.partition(dist, 1, axis=1)[:, :2]
 
     index_rm = np.zeros(I - samples, dtype=int)
     i = 0
     while i < I - samples:
-        order = ma.sort(D_ij, axis=1)
+        first, second = nearest.T
+        # with only two points left, each one has a single neighbour
+        avg_dist = np.where(np.isinf(second), first, (first + second) / 2)
+        min_l = np.argmin(avg_dist)
 
-        avg_dist = ma.mean(order[:, 0:2], axis=1)
-        min_l = ma.argmin(avg_dist)
-
-        D_ij[min_l, :] = ma.masked
-        D_ij[:, min_l] = ma.masked
+        # only the points that had min_l as a neighbour get new ones
+        changed = np.isfinite(dist[min_l]) & (dist[min_l] <= second)
+        changed[min_l] = True
+        dist[min_l, :] = np.inf
+        dist[:, min_l] = np.inf
+        nearest[changed] = np.partition(dist[changed], 1, axis=1)[:, :2]
 
         index_rm[i] = min_l
         i += 1

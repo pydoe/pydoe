@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from scipy.spatial.distance import pdist
+from scipy.spatial.distance import pdist, squareform
 from scipy.stats import norm
 
 from pydoe import lhs
@@ -179,3 +179,20 @@ class TestLhsMu(unittest.TestCase):
         ]
         mean_corr = np.mean([np.corrcoef(x.T) for x in scores], axis=0)
         np.testing.assert_allclose(mean_corr, corr, atol=0.08)
+
+    def test_removes_the_points_closest_to_their_two_neighbours(self):
+        # The selection step of Deutsch and Deutsch (2012), computed anew for
+        # each point that is removed.
+        for n, samples in [(1, 1), (2, 1), (2, 2), (3, 12)]:
+            rng = np.random.default_rng(5)
+            points = rng.uniform(size=(5 * samples, n))
+            while len(points) > samples:
+                distances = squareform(pdist(points))
+                neighbours = np.sort(distances, axis=1)[:, 1:3]
+                points = np.delete(
+                    points, np.argmin(neighbours.mean(axis=1)), axis=0
+                )
+            design = lhs(n, samples=samples, criterion="lhsmu", seed=5)
+            np.testing.assert_array_equal(
+                np.argsort(design, axis=0), np.argsort(points, axis=0)
+            )
