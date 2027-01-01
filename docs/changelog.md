@@ -8,6 +8,7 @@ All notable changes to PyDOE are documented here.
 
 ### :material-wrench: Fixed
 - `fracfact_aliasing` finds aliases of opposite sign. A term whose contrast is the negative of another's, as in a fraction built with a negated generator such as `fracfact("a b -ab")` ($I = -ABC$), was put in a chain of its own, so these designs showed no aliasing at all and an alias cost vector of zeros. Both terms now share a chain, with a minus sign on the term of opposite sign (`a = -bc`), and the words of the defining relation carry their own sign (`-abc`). Designs whose generators are all positive give the same result as before ([#208](https://github.com/pydoe/pydoe/issues/208)) — [@randeonjon](https://github.com/randeonjon)
+- `lhs(criterion="lhsmu")` is much faster and gives the same designs: 200 samples of 3 factors take about 0.1 seconds instead of 40. All distances were sorted again for each point that is removed; now only the neighbours of that point are updated — [@Rachi40](https://github.com/Rachi40)
 
 ---
 
